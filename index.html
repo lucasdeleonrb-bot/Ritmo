@@ -170,10 +170,10 @@ details.sec2>summary::after{content:"";width:10px;height:10px;border-right:3px s
 details.sec2[open]>summary::after{transform:rotate(-135deg)}
 details.sec2>*:not(summary){margin-left:16px;margin-right:16px}details.sec2>*:last-child{margin-bottom:16px}
 .cnt{margin-left:auto;font-size:13px;color:var(--mut);font-family:var(--fb)}
-.row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;width:calc(100% - 32px);text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;min-height:56px}
-.row .ck{width:32px;height:32px}.row .n{font-weight:700}.row .q{font-weight:800;font-size:14px;white-space:nowrap;color:var(--a)}
-.row.done .n,.row.done .q{opacity:.4;text-decoration:line-through}
-.row:active{transform:scale(.98)}
+.prow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;width:calc(100% - 32px);text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;min-height:56px}
+.prow .ck{width:32px;height:32px}.prow .n{font-weight:700}.prow .q{font-weight:800;font-size:14px;white-space:nowrap;color:var(--a)}
+.prow.done .n,.prow.done .q{opacity:.4;text-decoration:line-through}
+.prow:active{transform:scale(.98)}
 .gymhero{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,color-mix(in srgb,var(--a) 22%,var(--card)),var(--card))}
 .exr{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.exr:first-child{border-top:0}
 .exn{width:30px;height:30px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:13px}
@@ -389,7 +389,7 @@ a(st.sleep,'sleep','rut','Rutina','A dormir','Objetivo 7 a 8 h. Dormir poco aume
 return{I:I.sort((p,q)=>p.t-q.t),dc,pk}}
 
 function progBtn(){const s=today(),L=log(s);let tot=1,dn=0;try{const{I}=timeline(s);tot=I.length;dn=I.filter(i=>L.done[i.key]).length}catch(e){}const p=dn/tot,ws=S.weights.slice().sort((a,b)=>a.d<b.d?-1:1),last=ws[ws.length-1],d=last.kg-ws[0].kg;
-return '<button class="pb'+(tab==='yo'?' on':'')+'" data-tab="yo" aria-label="Ver tu progreso: '+Math.round(p*100)+' por ciento del día hecho, '+N(last.kg,1)+' kilos"><span class="pbr">'+ring2(p,'var(--a)',46,12)+'<b>'+Math.round(p*100)+'%</b></span><span class="pbt"><b>Mi progreso</b><span>'+N(last.kg,1)+' kg'+(ws.length>1?' · '+(d>0?'+':'')+N(d,1):'')+'</span></span><svg class="pba" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'}
+return '<button class="pb'+(tab==='yo'?' on':'')+'" data-tab="yo" aria-label="Ver tu progreso: '+Math.round(p*100)+' por ciento del día hecho, '+N(last.kg,1)+' kilos"><span class="pbr">'+ring2(p,'var(--a)',46,12)+'<b>'+Math.round(p*100)+'%</b></span><span class="pbt"><b>Progreso</b><span>'+N(last.kg,1)+' kg'+(ws.length>1?' · '+(d>0?'+':'')+N(d,1):'')+'</span></span><svg class="pba" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'}
 function plateSvg(c1,c2,c3){return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="53" r="46" fill="rgba(0,0,0,.18)"/><circle cx="50" cy="48" r="46" fill="#fff"/><circle cx="50" cy="48" r="36" fill="var(--plate)"/><ellipse cx="40" cy="40" rx="18" ry="11" fill="'+c1+'" transform="rotate(-20 40 40)"/><circle cx="62" cy="56" r="7" fill="'+c2+'"/><circle cx="55" cy="65" r="6" fill="'+c2+'"/><circle cx="68" cy="44" r="6" fill="'+c2+'"/><rect x="29" y="56" width="17" height="8" rx="4" fill="'+c3+'"/><rect x="33" y="64" width="12" height="6" rx="3" fill="'+c3+'"/></svg>'}
 function art(it){const k=it.key;
 if(it.kind==='meal'){const P={d:['#f2d6a8','#ffb36b','#e9c98b'],a:['#f4d9b0','#9ad48a','#f2c46b'],m:['#fff1c9','#ffcf5c','#d9a7ff'],c:['#e9b48a','#9ad48a','#f2c46b'],x:['#fff1c9','#ffcf5c','#c9b6ff']}[k.slice(5)];return plateSvg(P[0],P[1],P[2])}
@@ -486,7 +486,7 @@ if(!all.length)return h+'<div class="card">No hay menú para esa semana.</div></
 const pct=dn/all.length;
 h+='<div class="card cartsum"><div class="r2">'+ring2(pct,'var(--a)',92,11)+'<div><b class="n">'+Math.round(pct*100)+'%</b></div></div><div style="flex:1"><b>'+(dn===all.length?'¡Listo, tenés todo!':dn+' de '+all.length+' en el carrito')+'</b><div class="xs mut">'+(from?'Del '+shortD(from)+' al domingo':'Semana completa')+'</div><div class="btns" style="margin-top:10px"><button class="btn pri sm2" data-copy>Copiar lista</button>'+(dn?'<button class="btn ghost sm2" data-clearbuy>Desmarcar todo</button>':'')+'</div></div></div>';
 for(const sc of order){if(!secs[sc])continue;const items=secs[sc].sort((p,q)=>(sh[p]?1:0)-(sh[q]?1:0)||F[p].n.localeCompare(F[q].n));const d_=items.filter(f_=>sh[f_]).length;
-h+='<details class="card sec2" open><summary><span>'+sc+'</span><span class="cnt">'+d_+'/'+items.length+'</span></summary>'+items.map(f_=>'<button class="row'+(sh[f_]?' done':'')+'" data-buy="'+f_+'" role="checkbox" aria-checked="'+(!!sh[f_])+'"><span class="ck'+(sh[f_]?' on':'')+'">'+CK+'</span><span class="n">'+esc(F[f_].n)+'</span><span class="q">'+buyTxt(f_,tot[f_])+'</span></button>').join('')+'</details>'}
+h+='<details class="card sec2" open><summary><span>'+sc+'</span><span class="cnt">'+d_+'/'+items.length+'</span></summary>'+items.map(f_=>'<button class="prow'+(sh[f_]?' done':'')+'" data-buy="'+f_+'" role="checkbox" aria-checked="'+(!!sh[f_])+'"><span class="ck'+(sh[f_]?' on':'')+'">'+CK+'</span><span class="n">'+esc(F[f_].n)+'</span><span class="q">'+buyTxt(f_,tot[f_])+'</span></button>').join('')+'</details>'}
 h+='<p class="xs mut" style="padding:0 6px">Sumá sal, ajo, limón, pimentón, canela y café si no tenés. Las marcas propias del súper tienen el mismo valor nutricional y son más baratas.</p>';
 const pre=['pollo','carne','picada','arroz','huevo','boniato','papa','lentejas'].filter(f_=>tot[f_]);
 h+='<details class="card sec2"><summary><span>Preparación del domingo (45 min)</span></summary><ul class="sm"><li>Hervé todo el arroz de una vez: dura 4 días en la heladera.</li><li>Cociná al horno la mitad del pollo y guardalo en tápers de 150–180 g.</li><li>Hervé 6 huevos para meriendas.</li><li>Lavá y cortá verdura en tápers.</li><li>El guiso o la boloñesa rinden doble: congelá una porción.</li></ul>'+(pre.length?'<p class="xs mut">Esta semana usás: '+pre.map(f_=>esc(F[f_].n.toLowerCase())+' '+buyTxt(f_,tot[f_])).join(', ')+'.</p>':'')+'</details>';
