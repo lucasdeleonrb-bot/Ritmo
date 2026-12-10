@@ -688,6 +688,9 @@ addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==tab&&S.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();render()}});
 
 render();
+{let cur=today();const tick=()=>{const t=today();if(t===cur)return;if($('#sheetbg')||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const prev=cur;cur=t;
+ if(selDay===prev)selDay=t;wkOff=0;wDraft=null;if(!live)trDay=null;prune();plan(monday(t),true);store();if(!S.set.prof)return;render();updFab();if(!document.hidden)toast('Nuevo día: '+DN[dow(t)].toLowerCase()+' '+(+t.slice(8))+'. Todo listo')};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});addEventListener('focus',tick);addEventListener('pageshow',tick);setInterval(tick,20000)}
 {const sp=$('#splash'),v=$('#view'),lg=sp.querySelector('svg');let done=false;requestAnimationFrame(()=>requestAnimationFrame(()=>sp.classList.add('rdy')));
 const go=()=>{if(done)return;done=true;const R=document.documentElement,rm=matchMedia('(prefers-reduced-motion: reduce)').matches||R.classList.contains('nomo')||document.body.classList.contains('nomo');
 const t=[...v.querySelectorAll('.lg,.oblogo')].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight});
