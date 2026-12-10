@@ -43,6 +43,7 @@ body.inlive nav.tabs{display:none}
 .lg{width:34px;height:34px;flex:none;border-radius:9px;box-shadow:0 4px 12px rgba(0,0,0,.25)}.lg-l{display:none}
 @media(prefers-color-scheme:light){:root:not([data-theme]):not(.t-dark) .lg-d{display:none}:root:not([data-theme]):not(.t-dark) .lg-l{display:block}}:root[data-theme=light] .lg-d{display:none}:root[data-theme=light] .lg-l{display:block}
 .sync{font-size:12px;color:var(--mut)}
+.av{width:44px;height:44px;border-radius:50%;border:0;background:var(--a);color:var(--on);font-family:var(--fh);font-weight:800;font-size:17px;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.2)}.av.on{outline:3px solid var(--a2);outline-offset:2px}
 .hero h1{margin:10px 0 6px}
 .hero p{margin:0;color:var(--mut)}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
@@ -100,7 +101,7 @@ input[type=number],input[type=time],input[type=date],input[type=text]{width:100%
 nav.tabs{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;display:flex;justify-content:center;pointer-events:none;padding:0 12px}
 nav.tabs::before{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(100px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 55%);pointer-events:none;z-index:-1}
 nav.tabs .in{pointer-events:auto;display:flex;gap:10px;align-items:center;width:100%;max-width:520px}
-nav.tabs .pill-nav{flex:1;display:grid;grid-template-columns:1fr 1fr 72px 1.25fr 1fr 1fr;align-items:center;gap:2px;padding:6px;border-radius:99px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.25);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+nav.tabs .pill-nav{flex:1;display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;align-items:center;gap:2px;padding:6px;border-radius:99px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.25);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 nav.tabs .pill-nav [data-tab]{border:0;background:none;border-radius:99px;min-height:46px;font-size:12.5px;font-weight:800;color:var(--mut);padding:0 2px;white-space:nowrap}
 nav.tabs .pill-nav [data-tab].on{background:var(--a);color:var(--on)}
 .fabslot{position:relative;height:46px}.fab{position:absolute;left:50%;top:50%;transform:translate(-50%,-62%);width:64px;height:64px;border:4px solid var(--bg)!important;border-radius:50%;border:0;background:var(--fab);color:#fff;display:grid;place-items:center;box-shadow:0 12px 28px rgba(76,201,255,.4);touch-action:none;user-select:none;-webkit-user-select:none}
@@ -205,7 +206,7 @@ details.sec2>*:not(summary){margin-left:16px;margin-right:16px}details.sec2>*:la
 <body>
 <div id="app">
 <main id="view"><div class="wrap"><p class="mut">Cargando tu plan…</p></div></main>
-<nav class="tabs" aria-label="Secciones"><div class="in"><div class="pill-nav"><button data-tab="hoy">Hoy</button><button data-tab="menu">Menú</button><span class="fabslot"><button class="fab" id="fab" aria-label="Sumar un vaso de agua (mantené apretado para más opciones)"><span class="lv" id="fablv"></span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span><button data-tab="compras">Compras</button><button data-tab="entreno">Gym</button><button data-tab="yo">Yo</button></div></div></nav>
+<nav class="tabs" aria-label="Secciones"><div class="in"><div class="pill-nav"><button data-tab="hoy">Hoy</button><button data-tab="menu">Menú</button><span class="fabslot"><button class="fab" id="fab" aria-label="Sumar un vaso de agua (mantené apretado para más opciones)"><span class="lv" id="fablv"></span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span><button data-tab="compras">Compras</button><button data-tab="entreno">Gym</button></div></div></nav>
 <div id="toast" role="status"></div>
 </div>
 <script>
@@ -350,7 +351,7 @@ function sheet(html){closeSheet();const bg=document.createElement('div');bg.clas
 function closeSheet(){const e=$('#sheetbg');if(e)e.remove()}
 
 /* ---------- Vistas ---------- */
-function hero(title,sub,pills){return '<header class="hero"><div class="row"><span class="brand">'+LOGO+'Ritmo</span><span class="sync" id="sync">'+esc(syncTxt)+'</span></div><h1>'+title+'</h1><p>'+sub+'</p>'+(pills?'<div class="pills">'+pills+'</div>':'')+'</header>'}
+function hero(title,sub,pills){return '<header class="hero"><div class="row"><span class="brand">'+LOGO+'Ritmo</span><button class="av'+(tab==='yo'?' on':'')+'" data-tab="yo" aria-label="Progreso y ajustes">L</button></div><h1>'+title+'</h1><p>'+sub+'</p>'+(pills?'<div class="pills">'+pills+'</div>':'')+'</header>'}
 function phaseTxt(s){const T=target(s);if(T.vol)return 'Volumen';const n=Math.floor((pd(s)-pd(S.set.defIni))/864e5)+1,tot=Math.round((pd(S.set.vol)-pd(S.set.defIni))/864e5);return n>=1?'Definición · día '+n+' de '+tot:'Definición'}
 
 function timeline(s){const st=S.set,T=target(s),I=[],a=(t,key,kind,tag,ti,su,act)=>I.push({t:tm(t),key,kind,tag,ti,su,act});
@@ -389,7 +390,7 @@ function eaten(s,dc){const L=log(s),t={k:0,p:0};for(const x of dc.sl)if(L.done['
 let entering=false;
 function vHoy(){const s=today(),T=target(s),L=log(s),{I,dc,pk}=timeline(s),goal=waterGoal(s),q=queue(s,I),ea=eaten(s,dc);
 if(L.w>=goal)L.done.h_agua=true;
-let h='<header class="hero"><div class="row"><span class="brand">'+LOGO+'Hola, Lucas</span><span class="sync" id="sync">'+esc(syncTxt)+'</span></div><h1>'+DN[dow(s)]+' '+pd(s).getDate()+'</h1><p>'+phaseTxt(s)+(T.tr?' · '+W[dow(s)].n:' · descanso activo')+(T.alc?' · día de salida':'')+'</p>';
+let h='<header class="hero"><div class="row"><span class="brand">'+LOGO+'Hola, Lucas</span><button class="av'+(tab==='yo'?' on':'')+'" data-tab="yo" aria-label="Progreso y ajustes">L</button></div><h1>'+DN[dow(s)]+' '+pd(s).getDate()+'</h1><p>'+phaseTxt(s)+(T.tr?' · '+W[dow(s)].n:' · descanso activo')+(T.alc?' · día de salida':'')+'</p>';
 h+='<div class="top3">'+[['kcal',N(ea.k)+' / '+N(T.kcal),ea.k/T.kcal,'var(--a)'],['proteína',N(ea.p)+' / '+T.p+' g',ea.p/T.p,'var(--a2)'],['agua',N(L.w/1000,1)+' / '+N(goal/1000,1)+' L',L.w/goal,'var(--a3)']].map(([n,v,p,c])=>'<div><div class="l">'+n+'</div><div class="v">'+v+'</div><div class="tr"><i style="width:'+Math.min(100,p*100)+'%;background:'+c+'"></i></div></div>').join('')+'</div></header><div class="wrap">';
 const tot=I.length,top=q.slice(0,3);
 h+='<div class="deck" id="deck">';
