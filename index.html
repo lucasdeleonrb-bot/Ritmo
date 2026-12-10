@@ -214,6 +214,20 @@ details.sec2>*:not(summary){margin-left:16px;margin-right:16px}details.sec2>*:la
 @keyframes fu{from{opacity:0;transform:translateY(16px)}}
 #view.vf{animation:vf .22s ease-out}@keyframes vf{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){#splash svg,.stag *,#view.vf{animation:none!important}}
+.ob{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.obtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.obdots{display:flex;gap:6px;flex:1;max-width:260px}.obdots i{flex:1;height:6px;border-radius:3px;background:var(--soft);transition:background .3s}.obdots i.d{background:var(--a)}.obdots i.c{background:var(--a2)}
+.obb{flex:1;padding:22px 0 16px;animation:vf .3s ease-out}.obb h1{margin-bottom:8px}.obb>p{margin:0 0 18px}
+.obhero{display:grid;place-items:center;margin:10px 0 26px}.oblogo{width:120px;height:120px;border-radius:30px;box-shadow:0 18px 40px rgba(124,108,242,.35);animation:breathe 2.4s ease-in-out infinite}
+.big3{font-size:15px;margin-top:10px}.big3 input{min-height:56px;font-size:20px;font-weight:700;border-radius:16px;padding:10px 14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.inu{position:relative;display:block}.inu em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--mut);pointer-events:none}.inu input{padding-right:40px}
+.obdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.obdays button{min-height:58px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-family:var(--fh);font-size:16px}.obdays button.on{background:var(--a);color:var(--on);border-color:var(--a)}
+.obopt{display:grid;gap:3px;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:16px;margin-bottom:10px;transition:transform .15s}.obopt b{font-family:var(--fh);font-size:17px}.obopt span{font-size:14px;color:var(--mut)}
+.obopt.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 12%,var(--card))}.obopt:active{transform:scale(.98)}
+.obres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}.obres .card{margin:0;display:grid}.obres b{font-size:30px;line-height:1.1}
+.obfoot{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom))}
+body.inob nav.tabs{display:none}body.inob #app{padding-bottom:0}
 .dc.enter{animation:rise .3s ease-out}@keyframes rise{from{transform:translateY(14px) scale(.95);opacity:.6}}
 @media(prefers-reduced-motion:reduce){.sheet,.fab.pop{animation:none}.dc{transition:none}}
 @media(max-width:380px){nav.tabs .pill-nav [data-tab]{font-size:11.5px}.fab{width:58px;height:58px}.bar{grid-template-columns:62px minmax(0,1fr) 88px}}
@@ -325,10 +339,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* ---------- Estado ---------- */
 const KEY='ritmo-lucas-v1';
-const DEF=()=>({v:1,upd:0,set:{peso:69.4,defIni:'2026-12-09',vol:'2026-12-23',wake:'07:30',ws:'09:00',we:'18:00',gym:'19:00',sleep:'23:30',alc:[6],excl:[],crea:'2026-12-14',ui:{theme:'auto',z:1,vib:true,motion:true,hc:false}},plans:{},log:{},shop:{},lifts:{},weights:[{d:'2026-12-09',kg:69.4}]});
+const DEF=()=>({v:1,upd:0,set:{peso:70,defIni:'',vol:'',wake:'07:30',ws:'09:00',we:'18:00',gym:'19:00',sleep:'23:30',alc:[],excl:[],crea:'',ui:{theme:'auto',z:1,vib:true,motion:true,hc:false}},plans:{},log:{},shop:{},lifts:{},weights:[{d:ymd(new Date()),kg:70}]});
 let S=DEF();
-try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v)S=fix(j)}catch(e){}
-function fix(j){const d=DEF();const o=Object.assign(d,j,{set:Object.assign(d.set,j.set||{})});o.set.ui=Object.assign(DEF().set.ui,o.set.ui||{});return o}
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v){S=fix(j);store()}}catch(e){}
+function fix(j){const d=DEF();const o=Object.assign(d,j,{set:Object.assign(d.set,j.set||{})});o.set.ui=Object.assign(DEF().set.ui,o.set.ui||{});if(!o.set.prof&&(j.upd||Object.keys(j.plans||{}).length)){o.set.prof={name:'Lucas',sex:'m',age:26,cm:169,days:[1,2,4,5],goal:'cutbulk'};if(!j.set||!j.set.defIni){o.set.defIni='2026-12-09';o.set.vol='2026-12-23'}}return o}
 let ref=null,dbOk=false,timer=0,syncTxt='';
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){S.upd=Date.now();prune();store();clearTimeout(timer);timer=setTimeout(push,1200)}
@@ -339,9 +353,39 @@ function setSync(t){syncTxt=t;const e=document.getElementById('sync');if(e)e.tex
 async function pull(){if(!ref)return;try{const sn=await ref.get();if(sn.exists){const r=sn.data();if(r.upd>S.upd){S=fix(JSON.parse(r.s));store();render()}else if(S.upd>r.upd)push();setSync('Sincronizado')}else if(!(sn.metadata&&sn.metadata.fromCache)&&S.upd){push()}else setSync('Sincronizado')}catch(e){setSync('Guardado en este teléfono')}}
 
 /* ---------- Objetivos del día ---------- */
-const isTrain=s=>[1,2,4,5].includes(dow(s));
+/* ---------- Perfil, cálculo del plan y bienvenida ---------- */
+function prof(){return S.set.prof||{name:'',sex:'m',age:30,cm:170,days:[1,2,4,5],goal:'cut'}}
+function calc(p,kg){p=p||prof();kg=kg||S.set.peso;const bmr=10*kg+6.25*p.cm-5*p.age+(p.sex==='f'?-161:5),n=p.days.length,af=n<=1?1.35:n<=3?1.45:n===4?1.55:1.65,tdee=bmr*af,r50=x=>Math.round(x/50)*50,r5=x=>Math.round(x/5)*5,fl=p.sex==='f'?1300:1500;
+return{tdee:r50(tdee),cut:{k:Math.max(fl,r50(tdee-500)),p:r5(kg*2.15)},maint:{k:r50(tdee),p:r5(kg*1.8)},bulk:{k:r50(tdee+200),p:r5(kg*2)}}}
+function phase(s){const g=prof().goal;return g==='cutbulk'?(S.set.vol&&s>=S.set.vol?'bulk':'cut'):g}
+const PHN={cut:'Definición',maint:'Mantenimiento',bulk:'Volumen'};
+function tplFor(dw){const ds=prof().days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)),i=ds.indexOf(dw);return i<0?null:[1,2,4,5][i%4]}
+function tplDays(t){const ds=prof().days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7));return ds.filter((d,i)=>[1,2,4,5][i%4]===t)}
+const GOALS=[['cutbulk','Bajar grasa y después ganar músculo','2 semanas de definición y después volumen, sin perder músculo.'],['cut','Bajar grasa','Déficit moderado con mucha proteína para cuidar el músculo.'],['maint','Mantenerme y comer mejor','Comer ordenado, con energía, sin cambiar el peso.'],['bulk','Ganar músculo','Superávit chico para crecer con la menor grasa posible.']];
+const OBX=['merluza','atun','lentejas','yogur','ricota','huevo','picada','boniato','brocoli','espinaca','zapallito','muzza','mani','frutilla','tortilla','leche','pollo','carne'];
+let obd=null;
+function startOb(edit){const p=prof(),st=S.set;obd={step:edit?1:0,edit:!!edit,name:p.name||'',sex:p.sex,age:p.age,cm:p.cm,kg:st.peso||70,days:p.days.slice(),gym:st.gym||'19:00',goal:p.goal,excl:st.excl.slice(),alc:st.alc.slice(),crea:!!st.crea};tab='ob';render()}
+function vOb(){if(!obd)startOb(false);const o=obd,st=o.step,N_=6;
+let h='<div class="ob"><div class="obtop">'+(st>0&&!(o.edit&&st===1)?'<button class="btn ico" data-obback aria-label="Atrás">‹</button>':o.edit?'<button class="btn ico" data-obcancel aria-label="Cancelar">✕</button>':'<span style="width:44px"></span>')+'<div class="obdots">'+Array.from({length:N_},(_,i)=>'<i class="'+(i<st?'d':i===st?'c':'')+'"></i>').join('')+'</div><span style="width:44px"></span></div><div class="obb">';
+if(st===0)h+='<div class="obhero">'+LOGO.replace('class="lg"','class="oblogo"').replace(/lgc/g,'lgo')+'</div><h1>Hola. Armemos tu plan.</h1><p class="mut">Ritmo te dice qué comer cada día, qué comprar y cómo entrenar. Son 6 pasos cortos.</p><label class="fld big3">¿Cómo te llamás?<input type="text" data-ob="name" value="'+esc(o.name)+'" placeholder="Tu nombre" autocomplete="given-name" maxlength="20"></label>';
+if(st===1)h+='<h1>Sobre vos</h1><p class="mut">Con esto calculo cuánta energía gasta tu cuerpo.</p><div class="fld">Sexo</div><div class="seg">'+[['m','Hombre'],['f','Mujer']].map(([v,n])=>'<button class="'+(o.sex===v?'on':'')+'" data-obsex="'+v+'">'+n+'</button>').join('')+'</div><div class="grid3">'+[['age','Edad','años',14,90,1],['cm','Altura','cm',130,220,1],['kg','Peso','kg',35,200,.1]].map(([k,n,u,mn,mx,stp])=>'<label class="fld big3">'+n+'<span class="inu"><input type="number" inputmode="decimal" data-ob="'+k+'" value="'+o[k]+'" min="'+mn+'" max="'+mx+'" step="'+stp+'"><em>'+u+'</em></span></label>').join('')+'</div>';
+if(st===2)h+='<h1>Tu entreno</h1><p class="mut">¿Qué días vas al gimnasio? La rutina se arma sola (torso y pierna).</p><div class="obdays">'+[1,2,3,4,5,6,0].map(d=>'<button class="'+(o.days.includes(d)?'on':'')+'" data-obday="'+d+'" aria-pressed="'+o.days.includes(d)+'"><b>'+DN[d].slice(0,2)+'</b></button>').join('')+'</div><p class="xs mut" style="margin-top:8px">'+o.days.length+' días por semana'+(o.days.length===0?' (podés no entrenar, igual armo tu comida)':'')+'</p><label class="fld big3" style="margin-top:14px">Hora en que solés entrenar<input type="time" data-ob="gym" value="'+o.gym+'"></label><div class="tgrow"><span>Tomo creatina</span><button class="tg'+(o.crea?' on':'')+'" role="switch" aria-checked="'+o.crea+'" data-obcrea><i></i></button></div>';
+if(st===3)h+='<h1>Tu objetivo</h1><p class="mut">Elegí uno. Lo podés cambiar cuando quieras.</p>'+GOALS.map(([v,n,d])=>'<button class="obopt'+(o.goal===v?' on':'')+'" data-obgoal="'+v+'"><b>'+n+'</b><span>'+d+'</span></button>').join('');
+if(st===4)h+='<h1>Tus comidas</h1><p class="mut">Marcá lo que no comés y lo saco del menú.</p><div class="chips">'+OBX.map(f_=>'<button class="chip'+(o.excl.includes(f_)?' on':'')+'" data-obex="'+f_+'">'+esc(F[f_].n)+'</button>').join('')+'</div><div class="fld" style="margin-top:18px">¿Algún día salís a comer o tomar algo? (opcional)</div><div class="chips">'+[1,2,3,4,5,6,0].map(d=>'<button class="chip'+(o.alc.includes(d)?' on':'')+'" data-obalc="'+d+'">'+DN[d]+'</button>').join('')+'</div><p class="xs mut">Ese día la comida baja un poco para dejarle lugar a la salida.</p>';
+if(st===5){const p={sex:o.sex,age:+o.age,cm:+o.cm,days:o.days,goal:o.goal},c=calc(p,+o.kg),g=o.goal==='cutbulk'?'cut':o.goal,t=c[g];
+h+='<h1>'+(o.name?esc(o.name)+', este':'Este')+' es tu plan</h1><p class="mut">'+esc(GOALS.find(x=>x[0]===o.goal)[1])+'.</p><div class="obres"><div class="card"><span class="xs mut">Calorías por día</span><b class="n">'+N(t.k)+'</b></div><div class="card"><span class="xs mut">Proteína</span><b class="n">'+t.p+' g</b></div><div class="card"><span class="xs mut">Gasto estimado</span><b class="n">'+N(c.tdee)+'</b></div><div class="card"><span class="xs mut">Gimnasio</span><b class="n">'+o.days.length+' días</b></div></div>'+(o.goal==='cutbulk'?'<p class="sm">Primeras 2 semanas a '+N(c.cut.k)+' kcal y después volumen a '+N(c.bulk.k)+' kcal con '+c.bulk.p+' g de proteína.</p>':'')+'<p class="xs mut">Es una estimación con la fórmula de Mifflin-St Jeor. Si en 2 o 3 semanas el peso no se mueve como esperás, ajustá en Progreso. No reemplaza a un profesional de la salud.</p>'}
+h+='</div><div class="obfoot">'+(st<5?'<button class="btn pri big2" data-obnext style="width:100%">'+(st===0?'Empezar':'Siguiente')+'</button>':'<button class="btn pri big2" data-obgo style="width:100%">'+(o.edit?'Guardar y recalcular':'Armar mi semana')+'</button>')+'</div></div>';return h}
+function obValid(){const o=obd;if(o.step===0&&!String(o.name).trim())return'Escribí tu nombre';if(o.step===1){if(!(o.age>=14&&o.age<=90))return'Revisá la edad';if(!(o.cm>=130&&o.cm<=220))return'Revisá la altura (en cm)';if(!(o.kg>=35&&o.kg<=200))return'Revisá el peso'}return''}
+function obFinish(){const o=obd,st=S.set,t=today();const wasKg=st.peso;st.prof={name:String(o.name).trim().slice(0,20),sex:o.sex,age:+o.age,cm:+o.cm,days:o.days.slice(),goal:o.goal};st.peso=+o.kg;st.gym=o.gym;st.excl=o.excl.slice();st.alc=o.alc.slice();
+if(o.crea){if(!st.crea)st.crea=t}else st.crea='';
+if(!o.edit){st.defIni=t;st.vol=o.goal==='cutbulk'?add(t,14):'';S.weights=[{d:t,kg:+o.kg}];S.plans={};S.shop={}}
+else{if(o.goal==='cutbulk'&&!st.vol){st.defIni=t;st.vol=add(t,14)}if(+o.kg!==wasKg){S.weights=S.weights.filter(w=>w.d!==t);S.weights.push({d:t,kg:+o.kg})}const m=monday(t);for(const k in S.plans)if(k>=m){delete S.plans[k];delete S.shop[k]}}
+const ed=o.edit;obd=null;wDraft=null;save();tab='hoy';trDay=null;history.replaceState(null,'','#hoy');render();toast(ed?'Plan recalculado':'¡Listo! Tu semana ya está armada')}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.ob&&obd){const k=t.dataset.ob;obd[k]=k==='name'||k==='gym'?t.value:parseFloat(String(t.value).replace(',','.'))}});
+
+const isTrain=s=>prof().days.includes(dow(s));
 const isAlc=s=>{const l=S.log[s];return l&&l.alc!=null?l.alc:S.set.alc.includes(dow(s))};
-function target(s){const vol=s>=S.set.vol,tr=isTrain(s),alc=isAlc(s);const full=(vol?2700:2000)+(tr?100:-130);const marg=alc?(vol?400:350):0;return{vol,tr,alc,full,kcal:full-marg,marg,p:vol?140:150}}
+function target(s){const ph=phase(s),vol=ph==='bulk',tr=isTrain(s),alc=isAlc(s),b=calc()[ph],n=prof().days.length;const full=b.k+(tr?100:(n&&n<7?-Math.round(100*n/(7-n)/10)*10:0));const marg=alc?(ph==='cut'?350:400):0;return{vol,ph,tr,alc,full,kcal:full-marg,marg,p:b.p}}
 const slotsFor=s=>target(s).vol?SLOTS:SLOTS.slice(0,4);
 function solve(ids,kcal){let fx=0,cb=0;for(const id of ids)for(const[f_,g,sc]of RID[id].i){const v=F[f_].k*g/100;sc?cb+=v:fx+=v}return Math.max(.45,Math.min(2.4,cb?(kcal-fx)/cb:1))}
 function meal(id,k){const t={k:0,p:0,c:0,g:0};const it=RID[id].i.map(([f_,g,sc])=>{const gg=sc?Math.max(5,Math.round(g*k/5)*5):g;const x=F[f_];t.k+=x.k*gg/100;t.p+=x.p*gg/100;t.c+=x.c*gg/100;t.g+=x.g*gg/100;return[f_,gg]});return{t,it}}
@@ -369,7 +413,7 @@ function closeSheet(){const e=$('#sheetbg');if(e)e.remove()}
 
 /* ---------- Vistas ---------- */
 function hero(title,sub,pills){return '<header class="hero"><div class="row"><span class="brand">'+LOGO+'Ritmo</span>'+progBtn()+'</div><h1>'+title+'</h1><p>'+sub+'</p>'+(pills?'<div class="pills">'+pills+'</div>':'')+'</header>'}
-function phaseTxt(s){const T=target(s);if(T.vol)return 'Volumen';const n=Math.floor((pd(s)-pd(S.set.defIni))/864e5)+1,tot=Math.round((pd(S.set.vol)-pd(S.set.defIni))/864e5);return n>=1?'Definición · día '+n+' de '+tot:'Definición'}
+function phaseTxt(s){const ph=phase(s);if(ph==='cut'&&prof().goal==='cutbulk'){const n=Math.floor((pd(s)-pd(S.set.defIni))/864e5)+1,tot=Math.round((pd(S.set.vol)-pd(S.set.defIni))/864e5);return n>=1&&n<=tot?'Definición · día '+n+' de '+tot:'Definición'}return PHN[ph]}
 
 function timeline(s){const st=S.set,T=target(s),I=[],a=(t,key,kind,tag,ti,su,act)=>I.push({t:tm(t),key,kind,tag,ti,su,act});
 const pk=plan(monday(s),true).days[(dow(s)+6)%7],dc=dayCalc(s,pk);
@@ -379,10 +423,10 @@ const y=add(s,-1);if(isAlc(y))a(mt(w+5),'post','alc','Día después','Recuperaci
 const mt_={d:w+30,a:Math.max(tm('12:30'),Math.min(tm('13:30'),tm(st.ws)+240)),m:T.tr?g-90:tm('17:00'),c:T.tr?Math.max(g+90,tm('20:30')):tm('20:30'),x:sl-90};
 if(T.tr&&mt_.m<=mt_.a+120)mt_.m=mt_.a+150;
 for(const x of dc.sl){const m=dc.ms[x];a(mt(mt_[x]),'meal-'+x,'meal',SN[x],RID[pk[x]].n,N(m.t.k)+' kcal · '+N(m.t.p)+' g de proteína','meal:'+x)}
-if(s>=st.crea)a(mt(mt_.d+1),'crea','sup','Suplemento','Creatina 5 g','Con el desayuno, todos los días, también en descanso y después de salir.');
+if(st.crea&&s>=st.crea)a(mt(mt_.d+1),'crea','sup','Suplemento','Creatina 5 g','Con el desayuno, todos los días, también en descanso y después de salir.');
 a(st.ws,'ws','work','Trabajo','Arranca el trabajo','Llená la botella de 1 L y dejala a la vista. Pausa activa cada 90 min.');
 a(st.we,'we','work','Trabajo','Fin del trabajo','Cerrá la compu. Si no entrenás hoy, salí a caminar 30–40 min.');
-if(T.tr)a(st.gym,'gym','gym','Entreno',W[dow(s)].n,'60–75 min. Llevá 750 ml de agua. Ver ejercicios en Entreno.','gym');
+if(T.tr)a(st.gym,'gym','gym','Entreno',W[tplFor(dow(s))].n,'60–75 min. Llevá 750 ml de agua. Ver ejercicios en Entreno.','gym');
 if(T.alc)a(mt(Math.max(mt_.c+60,tm('22:00'))),'alc','alc','Salida','Salida con amigos','Llegá cenado. Un vaso de agua entre trago y trago. Mejor destilado con soda o agua tónica light, o vino, que cerveza en cantidad. Nada de comida de madrugada: dejá unas galletas o fruta en casa por si acaso.');
 a(mt(sl-60),'scr','rut','Rutina','Bajar pantallas y luces','Preparar la ropa de mañana. Si tenés hambre, un yogur.');
 a(st.sleep,'sleep','rut','Rutina','A dormir','Objetivo 7 a 8 h. Dormir poco aumenta el hambre y hace perder músculo en déficit.');
@@ -401,7 +445,7 @@ if(k==='sleep'||k==='scr')return '<svg viewBox="0 0 100 100" aria-hidden="true">
 return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="20" fill="var(--a)"/><g stroke="var(--a2)" stroke-width="6" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return '<line x1="'+(50+30*Math.cos(r))+'" y1="'+(50+30*Math.sin(r))+'" x2="'+(50+40*Math.cos(r))+'" y2="'+(50+40*Math.sin(r))+'"/>'}).join('')+'</g></svg>'}
 function card(it,dc,pk,cls,pos,tot){const k=it.key,isM=it.kind==='meal',x=isM?k.slice(5):'';let h2=esc(it.ti),su=esc(it.su),tags='',acts='';
 if(isM){const m=dc.ms[x],rc=RID[pk[x]];tags='<span class="tag">'+N(m.t.k)+' kcal</span> <span class="tag o">'+N(m.t.p)+' g prot</span> <span class="tag c">'+rc.t+' min</span>';su=esc(m.it.slice(0,4).map(([f_,g])=>qty(f_,g)).join(' · ')+(m.it.length>4?' …':''));acts='<button class="btn pri" data-dk="'+k+'">Hecho</button><button class="btn" data-hrec="'+x+'">Receta</button><button class="btn" data-hswap="'+x+'">Cambiar</button>'}
-else if(it.kind==='gym'){const w=W[dow(today())];su=esc(w.e.slice(0,3).map(e=>e[0]).join(' · ')+' y '+(w.e.length-3)+' más');tags='<span class="tag">'+w.e.length+' ejercicios</span> <span class="tag o">60–75 min</span>';acts='<button class="btn pri" data-dk="'+k+'">Hecho</button><button class="btn" data-tab="entreno">Ejercicios</button><button class="btn" data-later="'+k+'">Después</button>'}
+else if(it.kind==='gym'){const w=W[tplFor(dow(today()))];su=esc(w.e.slice(0,3).map(e=>e[0]).join(' · ')+' y '+(w.e.length-3)+' más');tags='<span class="tag">'+w.e.length+' ejercicios</span> <span class="tag o">60–75 min</span>';acts='<button class="btn pri" data-dk="'+k+'">Hecho</button><button class="btn" data-tab="entreno">Ejercicios</button><button class="btn" data-later="'+k+'">Después</button>'}
 else acts='<button class="btn pri" data-dk="'+k+'">Hecho</button><button class="btn" data-later="'+k+'" style="grid-column:span 2">Más tarde</button>';
 return '<article class="dc '+cls+'" data-key="'+k+'" data-slot="'+x+'"'+(cls.includes('top')?' tabindex="0" aria-label="'+esc(it.ti)+'. Flecha derecha: hecho. Flecha izquierda: '+(isM?'cambiar':'más tarde')+'."':' aria-hidden="true"')+'><span class="tint ok"></span><span class="tint no"></span><span class="stamp ok">HECHO</span><span class="stamp no">'+(isM?'CAMBIAR':'DESPUÉS')+'</span><div class="hd"><span class="tag">'+mt(it.t)+' · '+esc(it.tag)+'</span><span class="xs mut">'+pos+' de '+tot+'</span></div><div class="art">'+art(it)+'</div><h2>'+h2+'</h2>'+(tags?'<div style="margin-bottom:8px">'+tags+'</div>':'')+'<p class="su">'+su+'</p><div class="hint"><span class="l">← '+(isM?'Cambiar':'Más tarde')+'</span><span class="r">Hecho →</span></div><div class="acts">'+acts+'</div></article>'}
 function queue(s,I){const L=log(s),sk=L.skip||{},p=I.filter(i=>!L.done[i.key]);return p.filter(i=>!sk[i.key]).concat(p.filter(i=>sk[i.key]).sort((a,b)=>sk[a.key]-sk[b.key]))}
@@ -409,7 +453,7 @@ function eaten(s,dc){const L=log(s),t={k:0,p:0};for(const x of dc.sl)if(L.done['
 let entering=false;
 function vHoy(){const s=today(),T=target(s),L=log(s),{I,dc,pk}=timeline(s),goal=waterGoal(s),q=queue(s,I),ea=eaten(s,dc);
 if(L.w>=goal)L.done.h_agua=true;
-let h='<header class="hero"><div class="row"><span class="brand">'+LOGO+'Hola, Lucas</span>'+progBtn()+'</div><h1>'+DN[dow(s)]+' '+pd(s).getDate()+'</h1><p>'+phaseTxt(s)+(T.tr?' · '+W[dow(s)].n:' · descanso activo')+(T.alc?' · día de salida':'')+'</p>';
+let h='<header class="hero"><div class="row"><span class="brand">'+LOGO+'Hola, '+esc(prof().name)+'</span>'+progBtn()+'</div><h1>'+DN[dow(s)]+' '+pd(s).getDate()+'</h1><p>'+phaseTxt(s)+(T.tr?' · '+W[tplFor(dow(s))].n:' · descanso activo')+(T.alc?' · día de salida':'')+'</p>';
 h+='<div class="top3">'+[['kcal',N(ea.k)+' / '+N(T.kcal),ea.k/T.kcal,'var(--a)'],['proteína',N(ea.p)+' / '+T.p+' g',ea.p/T.p,'var(--a2)'],['agua',N(L.w/1000,1)+' / '+N(goal/1000,1)+' L',L.w/goal,'var(--a3)']].map(([n,v,p,c])=>'<div><div class="l">'+n+'</div><div class="v">'+v+'</div><div class="tr"><i style="width:'+Math.min(100,p*100)+'%;background:'+c+'"></i></div></div>').join('')+'</div></header><div class="wrap">';
 const tot=I.length,top=q.slice(0,3);
 h+='<div class="deck" id="deck">';
@@ -429,7 +473,7 @@ function later(k){const L=log(today());(L.skip=L.skip||{})[k]=Date.now();enterin
 function leftAct(c){const x=c.dataset.slot;if(x){c.style.transform='';c.style.opacity='';resetTint(c);wkOff=0;selDay=today();vSwap(x)}else later(c.dataset.key)}
 function resetTint(c){c.querySelectorAll('.tint,.stamp').forEach(e=>e.style.opacity=0)}
 function fling(c,dir){c.style.transition='transform .28s ease-in,opacity .28s';c.style.transform='translateX('+dir*innerWidth+'px) rotate('+dir*22+'deg)';c.style.opacity=0;setTimeout(()=>{if(dir>0)markDone(c.dataset.key);else leftAct(c)},240)}
-function tapCard(c){const x=c.dataset.slot;if(x){wkOff=0;selDay=today();vRec(x)}else if(c.dataset.key==='gym'){tab='entreno';trDay=dow(today());history.replaceState(null,'','#entreno');render()}}
+function tapCard(c){const x=c.dataset.slot;if(x){wkOff=0;selDay=today();vRec(x)}else if(c.dataset.key==='gym'){tab='entreno';trDay=tplFor(dow(today()));history.replaceState(null,'','#entreno');render()}}
 let drag=null;
 document.addEventListener('pointerdown',e=>{const c=e.target.closest('.dc.top');if(!c||e.target.closest('button')||!c.dataset.key)return;drag={c,x:e.clientX,y:e.clientY,dx:0,id:e.pointerId,moved:false}});
 document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dy)>Math.abs(dx)){drag=null;return}drag.moved=true;drag.c.classList.add('drag');try{drag.c.setPointerCapture(e.pointerId)}catch(_){}}
@@ -494,13 +538,13 @@ return h+'</div>'}
 /* ---------- Gym ---------- */
 let live=null,restIv=0;
 const nSets=sr=>parseInt(sr)||3;
-function vEntreno(){if(live)return vLive();const s=today();if(trDay==null)trDay=isTrain(s)?dow(s):1;const w=W[trDay],isT=trDay===dow(s);
-let h=hero('Gym','Torso y pierna, 4 días. Tocá Empezar y la app te guía serie por serie.');
-h+='<div class="wrap"><div class="seg four" role="tablist">'+[1,2,4,5].map(d=>'<button role="tab" aria-selected="'+(d===trDay)+'" class="'+(d===trDay?'on':'')+'" data-tr="'+d+'"><b>'+DN[d].slice(0,3)+'</b><span>'+W[d].n+'</span></button>').join('')+'</div>';
-h+='<div class="card gymhero"><div><div class="slot">'+(isT?'Hoy toca':DN[trDay])+'</div><h2 style="font-size:26px;margin:2px 0 4px">'+w.n+'</h2><div class="xs mut">'+w.e.length+' ejercicios · '+w.e.reduce((a,e)=>a+nSets(e[1]),0)+' series · 60–75 min</div></div><button class="btn pri big2" data-live="'+trDay+'">Empezar</button></div>';
+function vEntreno(){if(live)return vLive();const s=today();const used=[1,2,4,5].filter(t=>tplDays(t).length);if(trDay==null||!used.includes(trDay))trDay=isTrain(s)?tplFor(dow(s)):(used[0]||1);const w=W[trDay],isT=trDay===tplFor(dow(s));
+let h=hero('Gym','Torso y pierna, '+prof().days.length+' días por semana. Tocá Empezar y la app te guía serie por serie.');
+h+='<div class="wrap"><div class="seg four" role="tablist">'+(used.length?used:[1,2,4,5]).map(d=>'<button role="tab" aria-selected="'+(d===trDay)+'" class="'+(d===trDay?'on':'')+'" data-tr="'+d+'"><b>'+W[d].n+'</b><span>'+(tplDays(d).map(x=>DN[x].slice(0,3)).join(' y ')||'libre')+'</span></button>').join('')+'</div>';
+h+='<div class="card gymhero"><div><div class="slot">'+(isT?'Hoy toca':(tplDays(trDay).map(x=>DN[x]).join(' y ')||'Rutina'))+'</div><h2 style="font-size:26px;margin:2px 0 4px">'+w.n+'</h2><div class="xs mut">'+w.e.length+' ejercicios · '+w.e.reduce((a,e)=>a+nSets(e[1]),0)+' series · 60–75 min</div></div><button class="btn pri big2" data-live="'+trDay+'">Empezar</button></div>';
 h+='<div class="card">'+w.e.map(([n,sr],j)=>{const l=S.lifts[trDay+'-'+j];return '<div class="exr"><span class="exn">'+(j+1)+'</span><div><b>'+n+'</b><div class="xs mut">'+sr+'</div></div><div class="exl">'+(l?'<b>'+N(l.kg,1)+' kg</b><span>'+(l.r?'× '+l.r+' · ':'')+shortD(l.d)+'</span>':'<span>sin registro</span>')+'</div></div>'}).join('')+'</div>';
 h+='<details class="card sec2"><summary><span>Reglas para no perder músculo</span></summary><ul class="sm"><li>Dejá 1 o 2 repeticiones en reserva; la última serie, cerca del fallo.</li><li>En definición, la meta es mantener o subir los kilos.</li><li>Si un día te cuesta, bajá series, no kilos.</li><li>Días sin gym: 8.000 a 10.000 pasos.</li><li>Después de una salida, entrená igual, sin buscar récords.</li></ul></details>';
-h+='<details class="card sec2"><summary><span>Suplementos</span></summary><ul class="sm"><li><b>Creatina 5 g por día</b> desde el lunes 14/12, sin carga, todos los días. Puede subir 0,5 a 1 kg de agua en la balanza: no es grasa.</li><li><b>Whey</b>: opcional, solo si no llegás a la proteína. Un scoop ≈ 24 g.</li><li><b>Café</b> 30–45 min antes de entrenar. Nada después de las 16 h.</li><li><b>Suero oral</b> el día después de tomar.</li><li><b>Omega 3 y vitamina D</b>: mejor con un análisis antes.</li><li>Quemadores: no.</li></ul></details></div>';return h}
+h+='<details class="card sec2"><summary><span>Suplementos</span></summary><ul class="sm"><li><b>Creatina 5 g por día</b>'+(S.set.crea?' desde el '+shortD(S.set.crea):'')+', sin carga, todos los días. Puede subir 0,5 a 1 kg de agua en la balanza: no es grasa.</li><li><b>Whey</b>: opcional, solo si no llegás a la proteína. Un scoop ≈ 24 g.</li><li><b>Café</b> 30–45 min antes de entrenar. Nada después de las 16 h.</li><li><b>Suero oral</b> el día después de tomar.</li><li><b>Omega 3 y vitamina D</b>: mejor con un análisis antes.</li><li>Quemadores: no.</li></ul></details></div>';return h}
 function startLive(d){const w=W[d];live={d,ex:0,set:0,t0:Date.now(),rest:0,restDur:0,log:w.e.map(()=>[]),kg:0,r:0};prep();tab='entreno';render()}
 function prep(){const k=live.d+'-'+live.ex,l=S.lifts[k],sr=W[live.d].e[live.ex][1],prev=live.log[live.ex][live.set-1];live.kg=prev?prev[0]:l?l.kg:0;live.r=prev?prev[1]:l&&l.r?l.r:parseInt(sr.split('×')[1])||10}
 function vLive(){const w=W[live.d],e=w.e[live.ex],tot=nSets(e[1]),k=live.d+'-'+live.ex,l=S.lifts[k],lg=live.log[live.ex],fin=live.ex>=w.e.length;
@@ -528,12 +572,12 @@ const wav=lg.reduce((a,l)=>a+(l?l.w:0),0)/7;const gyms=days.filter(d=>isTrain(d)
 const delta=last.kg-ws[0].kg;
 let h=hero('Progreso','Pesate 2 o 3 veces por semana, en ayunas. Mirá la tendencia, no el día.');
 h+='<div class="wrap"><div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><div class="xs mut">Peso actual</div><span class="big num">'+N(last.kg,1)+'<small style="font-size:18px"> kg</small></span></div>'+(ws.length>1?'<span class="tag '+(delta<=0?'':'o')+'" style="font-size:14px">'+(delta>0?'+':'')+N(delta,1)+' kg desde el '+shortD(ws[0].d)+'</span>':'<span class="tag">Primer registro</span>')+'</div><div class="fig"><svg id="wsvg" role="img" aria-label="Gráfica de peso"></svg></div>';
-h+='<div class="wadd"><button class="btn" data-wstep="-0.1" aria-label="Restar 100 gramos">−</button><div><b class="n" id="wdv">'+N(wDraft,1)+'</b><span class="xs mut"> kg hoy</span></div><button class="btn" data-wstep="0.1" aria-label="Sumar 100 gramos">+</button></div><button class="btn pri" data-addw style="width:100%;margin-top:10px">Guardar peso de hoy</button><p class="xs mut">En 2 semanas lo esperable es bajar 1 a 2 kg (grasa, agua e hinchazón). Con la creatina podés ver +0,5 a 1 kg de agua: es normal.</p></div>';
+h+='<div class="wadd"><button class="btn" data-wstep="-0.1" aria-label="Restar 100 gramos">−</button><div><b class="n" id="wdv">'+N(wDraft,1)+'</b><span class="xs mut"> kg hoy</span></div><button class="btn" data-wstep="0.1" aria-label="Sumar 100 gramos">+</button></div><button class="btn pri" data-addw style="width:100%;margin-top:10px">Guardar peso de hoy</button><p class="xs mut">'+({cut:'Bajando grasa, lo sano es 0,5 a 1 % de tu peso por semana. Los primeros días baja más por agua.',bulk:'En volumen, la meta es subir 0,5 a 1 kg por mes. Si subís más rápido, bajá 200 kcal.',maint:'Manteniendo, es normal que el peso varíe 1 kg de un día a otro.'})[phase(today())]+(S.set.crea?' Con la creatina podés ver +0,5 a 1 kg de agua: es normal.':'')+'</p></div>';
 h+='<div class="stats">'+[[hab+'/7','días con 4+ hábitos'],[N(wav/1000,1)+' L','agua promedio'],[gyms+'/'+gT,'entrenos en 7 días'],[S.weights.length,'pesajes']].map(([v,l])=>'<div class="card"><b class="n">'+v+'</b><span class="xs mut">'+l+'</span></div>').join('')+'</div>';
 h+='<div class="card"><h2>Accesibilidad</h2><div class="fld">Tema</div><div class="seg" role="group" aria-label="Tema">'+[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([v,n])=>'<button class="'+(ui.theme===v?'on':'')+'" data-uith="'+v+'">'+n+'</button>').join('')+'</div><div class="fld" style="margin-top:12px">Tamaño de letra</div><div class="seg" role="group" aria-label="Tamaño de letra">'+[[1,'A',15],[1.1,'A',18],[1.22,'A',21]].map(([v,n,fs])=>'<button class="'+(ui.z===v?'on':'')+'" data-uiz="'+v+'" style="font-size:'+fs+'px" aria-label="Letra '+(v===1?'normal':v<1.2?'grande':'muy grande')+'">'+n+'</button>').join('')+'</div>';
 h+=[['vib','Vibrar al marcar algo'],['motion','Animaciones'],['hc','Alto contraste']].map(([k,n])=>'<div class="tgrow"><span>'+n+'</span><button class="tg'+(ui[k]?' on':'')+'" role="switch" aria-checked="'+(!!ui[k])+'" aria-label="'+n+'" data-ui="'+k+'"><i></i></button></div>').join('')+'</div>';
 h+='<details class="card sec2"><summary><span>Tus horarios</span></summary><p class="xs mut">Supuestos iniciales: cambialos y el día se reorganiza.</p><div class="grid2">'+[['wake','Me despierto'],['ws','Empiezo a trabajar'],['we','Termino de trabajar'],['gym','Voy al gimnasio'],['sleep','Me acuesto']].map(([k,n])=>'<label class="fld">'+n+'<input type="time" data-set="'+k+'" value="'+st[k]+'"></label>').join('')+'</div></details>';
-h+='<details class="card sec2"><summary><span>Fases y creatina</span></summary><div class="grid2"><label class="fld">Empecé la definición<input type="date" data-set="defIni" value="'+st.defIni+'"></label><label class="fld">Paso a volumen<input type="date" data-set="vol" value="'+st.vol+'"></label><label class="fld">Empiezo creatina<input type="date" data-set="crea" value="'+st.crea+'"></label></div><p class="xs mut">Definición: 2.000 kcal y 150 g de proteína de media. Volumen: 2.700 kcal y 140 g.</p></details>';
+{const c=calc(),p=prof();h+='<div class="card"><h2>Tu perfil y plan</h2><p class="sm mut" style="margin:0 0 10px">'+esc(p.name)+' · '+p.age+' años · '+p.cm+' cm · '+N(S.set.peso,1)+' kg · gym '+p.days.length+' días</p><div class="obres"><div class="card"><span class="xs mut">'+PHN[phase(today())]+'</span><b class="n" style="font-size:24px">'+N(c[phase(today())].k)+' kcal</b></div><div class="card"><span class="xs mut">Proteína</span><b class="n" style="font-size:24px">'+c[phase(today())].p+' g</b></div></div><p class="xs mut">'+esc(GOALS.find(x=>x[0]===p.goal)[1])+'. Las calorías se recalculan solas cuando registrás tu peso.</p><button class="btn pri" data-editprof style="width:100%">Editar perfil y objetivo</button></div>';if(p.goal==='cutbulk')h+='<details class="card sec2"><summary><span>Fechas de las fases</span></summary><div class="grid2"><label class="fld">Empecé la definición<input type="date" data-set="defIni" value="'+st.defIni+'"></label><label class="fld">Paso a volumen<input type="date" data-set="vol" value="'+st.vol+'"></label></div><p class="xs mut">Definición: '+N(c.cut.k)+' kcal y '+c.cut.p+' g de proteína de media. Volumen: '+N(c.bulk.k)+' kcal y '+c.bulk.p+' g.</p></details>'}
 h+='<details class="card sec2"><summary><span>Días que salgo</span></summary><div class="chips">'+[1,2,3,4,5,6,0].map(d=>'<button class="chip'+(st.alc.includes(d)?' on':'')+'" data-alcd="'+d+'">'+DN[d]+'</button>').join('')+'</div></details>';
 const ex=['merluza','atun','lentejas','yogur','ricota','huevo','picada','boniato','brocoli','espinaca','zapallito','muzza','mani','frutilla','tortilla','leche'];
 h+='<details class="card sec2"><summary><span>Alimentos que no como</span></summary><div class="chips">'+ex.map(f_=>'<button class="chip'+(st.excl.includes(f_)?' on':'')+'" data-ex="'+f_+'">'+esc(F[f_].n)+'</button>').join('')+'</div><p class="xs mut">Se aplica al rehacer la semana en Menú.</p></details>';
@@ -555,7 +599,7 @@ function hsEnd(e){if(!hs||e.pointerId!==hs.id)return;const{el,dx,on}=hs;hs=null;
 let suppressClick=false;
 document.addEventListener('pointerup',hsEnd);document.addEventListener('pointercancel',hsEnd);
 document.addEventListener('click',e=>{if(suppressClick){e.stopPropagation();e.preventDefault()}},true);
-function render(){applyUI();const V={hoy:vHoy,menu:vMenu,compras:vCompras,entreno:vEntreno,yo:vYo}[tab];$('#view').innerHTML=V();if(slideDir){const p=$('#dayp');if(p)p.classList.add('slidein'+slideDir);slideDir=0}document.body.classList.toggle('inlive',!!live&&tab==='entreno');document.querySelectorAll('nav.tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));if(tab==='yo')drawW();updFab()}
+function render(){applyUI();if(!S.set.prof&&tab!=='ob')tab='ob';const V={hoy:vHoy,menu:vMenu,compras:vCompras,entreno:vEntreno,yo:vYo,ob:vOb}[tab];document.body.classList.toggle('inob',tab==='ob');$('#view').innerHTML=V();if(slideDir){const p=$('#dayp');if(p)p.classList.add('slidein'+slideDir);slideDir=0}document.body.classList.toggle('inlive',!!live&&tab==='entreno');document.querySelectorAll('nav.tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));if(tab==='yo')drawW();updFab()}
 const wro=new ResizeObserver(()=>{if(tab==='yo')drawW()});wro.observe(document.body);
 
 /* ---------- Eventos ---------- */
@@ -570,7 +614,18 @@ if(d.hswap){wkOff=0;selDay=s;vSwap(d.hswap);return}
 if(b.hasAttribute('data-full')){fullDay();return}
 if(d.ck){const L=log(s);L.done[d.ck]=!L.done[d.ck];if(L.done[d.ck])buzz();save();render();if(b.closest('.sheet'))fullDay();return}
 if(d.alc!=null&&b.hasAttribute('data-alc')){const L=log(s);L.alc=!isAlc(s);save();render();toast(L.alc?'Ajusté la comida de hoy para la salida':'Volvimos al plan normal');return}
-if(d.act){if(d.act==='gym'){tab='entreno';trDay=dow(s);render()}else{tab='menu';wkOff=0;selDay=s;render();vRec(d.act.split(':')[1])}return}
+if(d.act){if(d.act==='gym'){tab='entreno';trDay=tplFor(dow(s));render()}else{tab='menu';wkOff=0;selDay=s;render();vRec(d.act.split(':')[1])}return}
+if(b.hasAttribute('data-obnext')){const v=obValid();if(v){toast(v);return}obd.step++;render();window.scrollTo(0,0);return}
+if(b.hasAttribute('data-obback')){obd.step=Math.max(0,obd.step-1);render();return}
+if(b.hasAttribute('data-obcancel')){obd=null;tab='yo';render();return}
+if(b.hasAttribute('data-obgo')){obFinish();return}
+if(d.obsex){obd.sex=d.obsex;render();return}
+if(d.obday){const n=Number(d.obday),a=obd.days;obd.days=a.includes(n)?a.filter(x=>x!==n):a.concat(n);render();return}
+if(b.hasAttribute('data-obcrea')){obd.crea=!obd.crea;render();return}
+if(d.obgoal){obd.goal=d.obgoal;render();return}
+if(d.obex){const a=obd.excl;obd.excl=a.includes(d.obex)?a.filter(x=>x!==d.obex):a.concat(d.obex);render();return}
+if(d.obalc){const n=Number(d.obalc),a=obd.alc;obd.alc=a.includes(n)?a.filter(x=>x!==n):a.concat(n);render();return}
+if(b.hasAttribute('data-editprof')){startOb(true);window.scrollTo(0,0);return}
 if(d.live){startLive(Number(d.live));return}
 if(b.hasAttribute('data-lx')){live=null;clearInterval(restIv);render();return}
 if(b.hasAttribute('data-dset')){doneSet();return}
@@ -603,7 +658,7 @@ if(d.ex){const a=S.set.excl;S.set.excl=a.includes(d.ex)?a.filter(x=>x!==d.ex):a.
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.set){const k=t.dataset.set;if(!t.value)return;S.set[k]=k==='peso'?(parseFloat(t.value)||S.set.peso):t.value;save();render()}else if(t.dataset.lift){const v=parseFloat(String(t.value).replace(',','.'));if(v>=0){S.lifts[t.dataset.lift]={kg:v,d:today()};save();toast('Anotado')}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==tab&&['hoy','menu','compras','entreno','yo'].includes(t)){tab=t;render()}});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==tab&&S.set.prof&&['hoy','menu','compras','entreno','yo'].includes(t)){tab=t;render()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();render()}});
 
 render();
