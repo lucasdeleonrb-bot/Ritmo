@@ -275,6 +275,10 @@ body.inob nav.tabs{display:none}body.inob #app{padding-bottom:0}
 .agt{margin-top:6px}.agb{display:flex;gap:8px;margin-top:8px}
 .agx{margin:8px 0 0;padding-left:18px;font-size:14px}.agx li{display:list-item;padding:2px 0;border:0}
 .chip:disabled{opacity:.45}
+.xtra .xh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.xtra .xh h2{margin:0}
+.xi{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.xic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--soft)}
+.xb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -500,7 +504,7 @@ else if(it.kind==='gym'){const w=W[tplFor(dow(today()))];su=esc(w.e.slice(0,3).m
 else acts='<button class="btn pri" data-dk="'+k+'">Hecho</button><button class="btn" data-later="'+k+'" style="grid-column:span 2">Más tarde</button>';
 return '<article class="dc '+cls+'" data-key="'+k+'" data-slot="'+x+'"'+(cls.includes('top')?' tabindex="0" aria-label="'+esc(it.ti)+'. Flecha derecha: hecho. Flecha izquierda: '+(isM?'cambiar':'más tarde')+'."':' aria-hidden="true"')+'><span class="tint ok"></span><span class="tint no"></span><span class="stamp ok">HECHO</span><span class="stamp no">'+(isM?'CAMBIAR':'DESPUÉS')+'</span><div class="hd"><span class="tag">'+mt(it.t)+' · '+esc(it.tag)+'</span><span class="xs mut">'+pos+' de '+tot+'</span></div><div class="art">'+art(it)+'</div><h2>'+h2+'</h2>'+(tags?'<div style="margin-bottom:8px">'+tags+'</div>':'')+'<p class="su">'+su+'</p><div class="hint"><span class="l">← '+(isM?'Cambiar':'Más tarde')+'</span><span class="r">Hecho →</span></div><div class="acts">'+acts+'</div></article>'}
 function queue(s,I){const L=log(s),sk=L.skip||{},p=I.filter(i=>!L.done[i.key]);return p.filter(i=>!sk[i.key]).concat(p.filter(i=>sk[i.key]).sort((a,b)=>sk[a.key]-sk[b.key]))}
-function eaten(s,dc){const L=log(s),t={k:0,p:0};for(const x of dc.sl)if(L.done['meal-'+x]){t.k+=dc.ms[x].t.k;t.p+=dc.ms[x].t.p}return t}
+function eaten(s,dc){const L=log(s),t={k:0,p:0};for(const f of L.food||[]){t.k+=f.k;t.p+=f.p}for(const x of dc.sl)if(L.done['meal-'+x]){t.k+=dc.ms[x].t.k;t.p+=dc.ms[x].t.p}return t}
 let entering=false;
 function vHoy(){if(hoyD&&hoyD>today())return vDia(hoyD);hoyD=null;const s=today(),T=target(s),L=log(s),{I,dc,pk}=timeline(s),goal=waterGoal(s),q=queue(s,I),ea=eaten(s,dc);
 if(L.w>=goal)L.done.h_agua=true;
@@ -512,6 +516,7 @@ if(!top.length)h+='<article class="dc top" style="text-align:center;justify-cont
 else for(let i=top.length-1;i>=0;i--){const it=top[i],pos=I.indexOf(it)+1;h+=card(it,dc,pk,i===0?'top'+(entering?' enter':''):'b'+i,pos,tot)}
 h+='</div><div class="deckfoot"><div class="dots" aria-label="Progreso del día">'+I.map(it=>'<i class="'+(L.done[it.key]?'d':top[0]&&it.key===top[0].key?'c':'')+'"></i>').join('')+'</div><button class="btn ghost" data-full>Ver todo el día</button></div>';
 entering=false;
+h+=extraCard(s);
 h+='<div class="card alcbar"><div><b>'+(T.alc?'Hoy salís':'¿Hoy salís?')+'</b><div class="xs mut">'+(T.alc?'La comida queda en '+N(T.kcal)+' kcal y dejamos ~'+T.marg+' para la noche.':'Si salís, ajusto la comida de hoy.')+'</div></div><button class="btn '+(T.alc?'on':'')+'" data-alc>'+(T.alc?'Sí, salgo':'Salgo hoy')+'</button></div>';
 const HB=[['pasos','8–10 mil pasos'],['prot','Llegué a la proteína'],['verd','Verdura en 2 comidas'],['sueno','Dormí 7 h o más'],['agua','Meta de agua'],['pesa','Me pesé']];
 h+='<div class="card"><h2>Hábitos</h2><div class="chips">'+HB.map(([k,n])=>'<button class="chip'+(L.done['h_'+k]?' on':'')+'" data-ck="h_'+k+'">'+n+'</button>').join('')+'</div><div class="hb" aria-label="Últimos 7 días">'+[6,5,4,3,2,1,0].map(i=>{const l=S.log[add(s,-i)];const n=l?Object.keys(l.done).filter(k=>k.startsWith('h_')&&l.done[k]).length:0;return '<i class="'+(n>=4?'on':'')+'" title="'+shortD(add(s,-i))+'"></i>'}).join('')+'</div><div class="xs mut" style="margin-top:6px">Últimos 7 días: lleno = 4 hábitos o más.</div></div>';
@@ -529,6 +534,20 @@ h+='<div class="card"><h2>Tu día, hora por hora</h2><ul class="ag">'+I.map(it=>
  return '<li class="ag-'+it.kind+'"><span class="t">'+mt(it.t)+'</span><span class="dot"></span><div><div class="xs mut">'+esc(it.tag)+'</div><div class="ti">'+esc(x?RID[pk[x]].n:it.ti)+'</div><div class="su">'+esc(x?dc.ms[x].it.slice(0,4).map(([f_,g])=>qty(f_,g)).join(' · '):it.su)+'</div>'+ex+'</div></li>'}).join('')+'</ul></div>';
 h+='<div class="card"><h2>Comida de ese día</h2><div class="bars">'+bars(dc)+'</div></div><p style="text-align:center"><button class="btn ghost" data-hd="'+today()+'">Volver a hoy</button></p>';
 return h+'</div>'}
+const ACT={run:['Correr',9.8,1],walk:['Caminar',3.5,.75],bike:['Bici',7,0],ball:['Fútbol',7,0],gym:['Gym extra',5,0],other:['Otro',5,0]};
+const SNK=[['Batido de proteína con agua',120,24],['Cup de proteína',150,20],['Yogur proteico',110,15],['Fruta',80,1],['Puñado de frutos secos',170,5]];
+function actKcal(ty,min,km){const kg=S.set.peso,a=ACT[ty]||ACT.other;return Math.round(km&&a[2]?kg*km*a[2]:a[1]*kg*min/60)}
+function extraCard(s){const L=log(s),A=L.act||[],Fd=L.food||[];const ak=A.reduce((m,a)=>m+a.kcal,0);
+let h='<div class="card xtra"><div class="xh"><h2>Extras de hoy</h2>'+(ak?'<span class="tag o">≈ '+N(ak)+' kcal en movimiento</span>':'')+'</div>';
+if(!A.length&&!Fd.length)h+='<p class="sm mut" style="margin:0 0 10px">Corriste, caminaste o comiste algo fuera del plan? Anotalo acá.</p>';
+h+=A.map(a=>'<div class="xi"><span class="xic r">'+(a.ty==='run'?'🏃':a.ty==='walk'?'🚶':a.ty==='bike'?'🚴':'💪')+'</span><div><b>'+esc(ACT[a.ty][0])+' · '+a.min+' min'+(a.km?' · '+N(a.km,1)+' km':'')+'</b><div class="xs mut">'+a.t+(a.end?'–'+a.end:'')+' · ≈ '+N(a.kcal)+' kcal'+(a.desc?' · '+esc(a.desc):'')+'</div></div><button class="btn ico" data-xdel="act:'+a.id+'" aria-label="Borrar">✕</button></div>').join('');
+h+=Fd.map(f=>'<div class="xi"><span class="xic f">🥤</span><div><b>'+esc(f.n)+'</b><div class="xs mut">'+f.t+' · '+N(f.k)+' kcal · '+N(f.p)+' g prot</div></div><button class="btn ico" data-xdel="food:'+f.id+'" aria-label="Borrar">✕</button></div>').join('');
+if(ak)h+='<p class="xs mut" style="margin:8px 0 0">No hace falta comer esas calorías de vuelta: ayudan al déficit. Si tenés mucha hambre, sumá una fruta o un yogur.</p>';
+return h+'<div class="xb"><button class="btn" data-xact>+ Actividad</button><button class="btn" data-xfood>+ Comida extra</button></div></div>'}
+function nowHM(){const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+function actSheet(){sheet('<h2>Sumar actividad</h2><div class="chips" id="xty">'+Object.entries(ACT).map(([k,a],i)=>'<button class="chip'+(i===0?' on':'')+'" data-xty="'+k+'">'+a[0]+'</button>').join('')+'</div><div class="grid2" style="margin-top:12px"><label class="fld">Empecé<input type="time" id="xt" value="'+nowHM()+'"></label><label class="fld">Minutos<input type="number" inputmode="numeric" id="xmin" value="30" min="1" max="600"></label><label class="fld">Kilómetros (opcional)<input type="number" inputmode="decimal" step="0.1" id="xkm" placeholder="ej. 5"></label></div><label class="fld" style="margin-top:10px">Recorrido o nota<input type="text" id="xdesc" maxlength="160" placeholder="ej. de casa a la playa y vuelta"></label><p><button class="btn pri" data-xactgo style="width:100%">Guardar</button></p>')}
+function foodSheet(){sheet('<h2>Sumar comida extra</h2><div class="opts">'+SNK.map((f,i)=>'<button class="opt" data-xsnk="'+i+'"><b>'+f[0]+'</b><div class="macro">'+f[1]+' kcal · '+f[2]+' g proteína</div></button>').join('')+'</div><h3>Otra cosa</h3><label class="fld">Qué comiste<input type="text" id="xfn" maxlength="60" placeholder="ej. barrita de proteína"></label><div class="grid2" style="margin-top:10px"><label class="fld">Calorías<input type="number" inputmode="numeric" id="xfk" placeholder="200"></label><label class="fld">Proteína (g)<input type="number" inputmode="numeric" id="xfp" placeholder="10"></label></div><p><button class="btn pri" data-xfoodgo style="width:100%">Guardar</button></p>')}
+function addFood(n,k,p){const L=log(today());(L.food=L.food||[]).push({id:Date.now(),t:nowHM(),n,k:+k||0,p:+p||0});save();closeSheet();render();toast('Anotado: '+n)}
 function fullDay(){const s=today(),L=log(s),{I}=timeline(s);sheet('<h2>Todo el día</h2><ul class="tl">'+I.map(it=>{const d=!!L.done[it.key];return '<li class="'+(d?'done':'')+'"><span class="t">'+mt(it.t)+'</span><div><div class="ti">'+esc(it.ti)+'</div><div class="su">'+esc(it.su)+'</div></div><button class="ck'+(d?' on':'')+'" data-ck="'+it.key+'" aria-label="Marcar hecho">'+CK+'</button></li>'}).join('')+'</ul>')}
 function buzz(){if(!S.set.ui.vib)return;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
 function markDone(k){const L=log(today());L.done[k]=true;if(L.skip)delete L.skip[k];entering=true;buzz();save();render()}
@@ -676,6 +695,13 @@ if(d.later){later(d.later);return}
 if(d.hrec){wkOff=0;selDay=s;vRec(d.hrec);return}
 if(d.hswap){wkOff=0;selDay=s;vSwap(d.hswap);return}
 if(b.hasAttribute('data-full')){fullDay();return}
+if(b.hasAttribute('data-xact')){actSheet();return}
+if(b.hasAttribute('data-xfood')){foodSheet();return}
+if(d.xty){document.querySelectorAll('#xty .chip').forEach(c=>c.classList.toggle('on',c===b));return}
+if(b.hasAttribute('data-xactgo')){const ty=($('#xty .on')||{}).dataset?.xty||'other',min=Math.round(+$('#xmin').value),km=parseFloat(String($('#xkm').value).replace(',','.'))||0,t=$('#xt').value||nowHM();if(!(min>0)){toast('Poné los minutos');return}const L=log(today());const e=mt(tm(t)+min);(L.act=L.act||[]).push({id:Date.now(),ty,t,end:e,min,km,desc:$('#xdesc').value.trim().slice(0,160),kcal:actKcal(ty,min,km)});if(ty==='walk'||ty==='run')L.done.h_pasos=true;save();closeSheet();render();toast('Actividad guardada');return}
+if(d.xsnk!=null&&b.hasAttribute('data-xsnk')){const f=SNK[+d.xsnk];addFood(f[0],f[1],f[2]);return}
+if(b.hasAttribute('data-xfoodgo')){const n=$('#xfn').value.trim();if(!n){toast('Escribí qué comiste');return}addFood(n.slice(0,60),$('#xfk').value,$('#xfp').value);return}
+if(d.xdel){const[k,id]=d.xdel.split(':'),L=log(today());L[k]=(L[k]||[]).filter(x=>String(x.id)!==id);save();render();return}
 if(d.hd){hoyD=d.hd===today()?null:d.hd;window.scrollTo(0,0);render();const v=$('#view');v.classList.remove('vf');void v.offsetWidth;v.classList.add('vf');return}
 if(d.drec||d.dswap){const dd=d.dd;selDay=dd;wkOff=Math.round((pd(monday(dd))-pd(monday(today())))/6048e5);plan(monday(dd),true);d.drec?vRec(d.drec):vSwap(d.dswap);return}
 if(d.cdd){const n=Number(d.cdd),a=cardioDays();S.set.cardio=a.includes(n)?a.filter(x=>x!==n):a.concat(n);save();render();return}
@@ -729,6 +755,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==tab&&S.set.prof&&['hoy','menu','compras','entreno','yo'].includes(t)){tab=t;render()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();render()}});
 
+{const P=S.set;if(!P.seed1217&&P.prof&&/^lucas/i.test(String(P.prof.name).trim())&&today()>='2026-12-17'&&today()<='2026-12-31'){const L=log('2026-12-17');L.act=(L.act||[]).concat({id:1,ty:'run',t:'08:40',end:'09:20',min:40,km:7,desc:'De casa en El Chorro por la costa hasta Manantiales: Bikini Beach y Parador Bistró, y vuelta. 9:12 a 9:15 caminando en un repecho. Distancia estimada.',kcal:actKcal('run',40,7)});L.food=(L.food||[]).concat({id:2,t:'09:30',n:'Batido de proteína con agua',k:120,p:24},{id:3,t:'09:30',n:'Cup de proteína',k:150,p:20});L.done.h_pasos=true;P.seed1217=1;store()}}
 render();
 {let cur=today();const tick=()=>{const t=today();if(t===cur)return;if($('#sheetbg')||document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const prev=cur;cur=t;
  if(selDay===prev)selDay=t;if(hoyD&&hoyD<=t)hoyD=null;wkOff=0;wDraft=null;if(!live)trDay=null;prune();plan(monday(t),true);store();if(!S.set.prof)return;render();updFab();if(!document.hidden)toast('Nuevo día: '+DN[dow(t)].toLowerCase()+' '+(+t.slice(8))+'. Todo listo')};
